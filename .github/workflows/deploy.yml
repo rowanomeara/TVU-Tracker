@@ -45,6 +45,21 @@ jobs:
           path: dist
           include-hidden-files: true
 
+      - name: Wait for artifact indexing
+        shell: bash
+        run: |
+          for i in $(seq 1 10); do
+            COUNT=$(curl -sf \
+              -H "Authorization: Bearer ${{ github.token }}" \
+              "https://api.github.com/repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?name=github-pages" \
+              | node -e "const d=JSON.parse(require('fs').readFileSync(0,'utf8')); console.log(d.total_count||0)")
+            if [ "${COUNT:-0}" -ge 1 ]; then
+              echo "Artifact indexed on attempt $i"
+              exit 0
+            fi
+            sleep 3
+          done
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
