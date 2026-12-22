@@ -79,7 +79,6 @@ export function ShareCard({ install }: ShareCardProps) {
         )}
 
         <div className="share-card__info">
-          <p className="share-card__hint">Scan this code in person, or send the link in your team chat.</p>
           <p className="share-card__url num">{shareUrl}</p>
           <div className="share-card__actions">
             {canNativeShare && (

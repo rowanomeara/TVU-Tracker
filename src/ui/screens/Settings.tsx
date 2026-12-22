@@ -234,7 +234,7 @@ export function Settings({ install }: { install: InstallPromptState }) {
 
       <ShareCard install={install} />
 
-      <p className="settings__foot">CU on the beaches of the world</p>
+      <p className="settings__foot">See you on the beaches of the world!</p>
     </div>
   );
 }

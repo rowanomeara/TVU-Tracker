@@ -21,9 +21,10 @@ describe('stage constants', () => {
   it('has four ordered stages with old-app copy', () => {
     expect(STAGE_ORDER).toEqual(['connected', 'olb', 'masawa', 'dtm']);
     expect(STAGE_ORDER.map((s) => STAGES[s].order)).toEqual([1, 2, 3, 4]);
-    expect(STAGES.connected.label).toBe('Casual Convo');
+    expect(STAGES.connected.label).toBe('Convo');
     expect(STAGES.olb.description).toBe('Pivoted towards business');
-    expect(STAGES.masawa.title).toBe('Making Someone Aware of Who’s Available');
+    expect(STAGES.masawa.title).toBe('Making Someone Aware of What’s Available');
+    expect(STAGES.masawa.description).toBe('Shared mentor story');
     expect(STAGES.dtm.title).toBe('Drop The Message');
     expect(STAGES.dtm.description).toBe('Opening a door');
     expect(DEFAULT_PLATFORMS).toEqual(['In Person', 'Instagram', 'LinkedIn', 'Phone / SMS', 'WhatsApp', 'Facebook', 'Other']);
@@ -33,6 +34,7 @@ describe('stage constants', () => {
     expect(parseStage('dtm')).toBe('dtm');
     expect(parseStage(' MASAWA ')).toBe('masawa');
     expect(parseStage('Connect')).toBe('connected');
+    expect(parseStage('Convo')).toBe('connected');
     expect(parseStage('Casual Convo')).toBe('connected');
     expect(parseStage('one-line bridge')).toBe('olb');
     expect(parseStage('Drop the message')).toBe('dtm');

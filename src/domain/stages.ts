@@ -6,7 +6,7 @@ export const STAGES: Record<StageId, StageInfo> = {
   connected: {
     id: 'connected',
     order: 1,
-    label: 'Casual Convo',
+    label: 'Convo',
     title: 'Casual Convo / Rapport',
     description: 'Casual conversation, finding common ground, no bridge dropped yet',
   },
@@ -21,8 +21,8 @@ export const STAGES: Record<StageId, StageInfo> = {
     id: 'masawa',
     order: 3,
     label: 'MASAWA',
-    title: 'Making Someone Aware of Who’s Available',
-    description: 'Shared mentor story and qualifying criteria',
+    title: 'Making Someone Aware of What’s Available',
+    description: 'Shared mentor story',
   },
   dtm: {
     id: 'dtm',
@@ -58,6 +58,7 @@ export function parseStage(v: unknown): StageId | null {
   if (isStageId(s)) return s;
   switch (s) {
     case 'connect':
+    case 'convo':
     case 'casual convo':
     case 'initial connect':
     case 'rapport':

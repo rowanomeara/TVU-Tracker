@@ -43,7 +43,7 @@ const FILTER_OPTIONS: SegmentedOption<ListFilter>[] = [
   { value: 'dtm', label: 'DTM' },
   { value: 'masawa', label: 'MASAWA' },
   { value: 'olb', label: 'OLB' },
-  { value: 'connected', label: 'Casual Convo' },
+  { value: 'connected', label: 'Convo' },
   { value: 'connected-contact', label: 'Connected' },
 ];
 

@@ -42,6 +42,40 @@ function toHex([r, g, b]: RGB): string {
   return `#${[r, g, b].map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('')}`;
 }
 
+function rgbToHsl([r, g, b]: RGB): [number, number, number] {
+  const rn = r / 255;
+  const gn = g / 255;
+  const bn = b / 255;
+  const max = Math.max(rn, gn, bn);
+  const min = Math.min(rn, gn, bn);
+  const l = (max + min) / 2;
+  if (max === min) return [0, 0, l];
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let h = 0;
+  if (max === rn) h = (gn - bn) / d + (gn < bn ? 6 : 0);
+  else if (max === gn) h = (bn - rn) / d + 2;
+  else h = (rn - gn) / d + 4;
+  return [h * 60, s, l];
+}
+
+function hslToRgb(h: number, s: number, l: number): RGB {
+  const hue = ((h % 360) + 360) % 360;
+  const c = (1 - Math.abs(2 * l - 1)) * s;
+  const x = c * (1 - Math.abs(((hue / 60) % 2) - 1));
+  const m = l - c / 2;
+  let rn = 0;
+  let gn = 0;
+  let bn = 0;
+  if (hue < 60) [rn, gn, bn] = [c, x, 0];
+  else if (hue < 120) [rn, gn, bn] = [x, c, 0];
+  else if (hue < 180) [rn, gn, bn] = [0, c, x];
+  else if (hue < 240) [rn, gn, bn] = [0, x, c];
+  else if (hue < 300) [rn, gn, bn] = [x, 0, c];
+  else [rn, gn, bn] = [c, 0, x];
+  return [(rn + m) * 255, (gn + m) * 255, (bn + m) * 255];
+}
+
 function mix(a: RGB, b: RGB, amountOfA: number): RGB {
   return [0, 1, 2].map((i) => a[i] * amountOfA + b[i] * (1 - amountOfA)) as RGB;
 }
@@ -84,12 +118,30 @@ export interface AccentVars {
   deep: string;
   deeper: string;
   tint: string;
+  stageOlb: string;
+  stageMasawa: string;
+}
+
+function deriveStageHarmony(base: RGB, theme: ThemeMode): { stageOlb: string; stageMasawa: string } {
+  const [h, s] = rgbToHsl(base);
+  const isChromatic = s >= 0.22;
+  const olbHue = isChromatic ? (h + 150) % 360 : 208;
+  const masawaHue = isChromatic ? (h + 210) % 360 : 266;
+  const targetSat = isChromatic ? Math.max(0.48, Math.min(0.64, s)) : 0.48;
+  const targetLight = theme === 'light' ? 0.42 : isChromatic ? 0.70 : 0.72;
+  const olbRgb = ensureVisible(hslToRgb(olbHue, targetSat, targetLight), theme);
+  const masawaRgb = ensureVisible(hslToRgb(masawaHue, targetSat, targetLight), theme);
+  return {
+    stageOlb: toHex(olbRgb),
+    stageMasawa: toHex(masawaRgb),
+  };
 }
 
 export function accentVars(hex: string, theme: ThemeMode = 'dark'): AccentVars {
   const raw = toRGB(normaliseHex(hex) ?? DEFAULT_ACCENT);
   const base = ensureVisible(raw, theme);
   const ink = contrast(base, DARK_INK) >= contrast(base, WHITE) ? mix(base, DARK_INK, 0.12) : WHITE;
+  const { stageOlb, stageMasawa } = deriveStageHarmony(base, theme);
   if (theme === 'light') {
     return {
       accent: toHex(base),
@@ -98,6 +150,8 @@ export function accentVars(hex: string, theme: ThemeMode = 'dark'): AccentVars {
       deep: toHex(mix(base, DARK_HERO_BASE, 0.56)),
       deeper: toHex(mix(base, DARK_HERO_BASE, 0.36)),
       tint: toHex(mix(raw, WHITE, 0.45)),
+      stageOlb,
+      stageMasawa,
     };
   }
   return {
@@ -107,6 +161,8 @@ export function accentVars(hex: string, theme: ThemeMode = 'dark'): AccentVars {
     deep: toHex(mix(base, CANVAS, 0.3)),
     deeper: toHex(mix(base, CANVAS, 0.17)),
     tint: toHex(mix(base, WHITE, 0.52)),
+    stageOlb,
+    stageMasawa,
   };
 }
 
@@ -118,6 +174,8 @@ export function applyAccent(hex: string, theme: ThemeMode = 'dark', target: HTML
   target.style.setProperty('--accent-deep', v.deep);
   target.style.setProperty('--accent-deeper', v.deeper);
   target.style.setProperty('--accent-tint', v.tint);
+  target.style.setProperty('--stage-olb', v.stageOlb);
+  target.style.setProperty('--stage-masawa', v.stageMasawa);
 }
 
 export function applyTheme(theme: ThemeMode, target: HTMLElement = document.documentElement): void {
