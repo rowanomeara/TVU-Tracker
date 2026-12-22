@@ -151,9 +151,9 @@ describe('weekRange', () => {
     }
   });
 
-  it('falls back to Saturday for an invalid week start', () => {
-    expect(weekRange('2026-10-26', 9)).toEqual({ start: '2026-10-24', end: '2026-10-30' });
-    expect(weekRange('2026-10-26', Number.NaN)).toEqual({ start: '2026-10-24', end: '2026-10-30' });
+  it('falls back to Monday for an invalid week start', () => {
+    expect(weekRange('2026-10-26', 9)).toEqual({ start: '2026-10-26', end: '2026-11-01' });
+    expect(weekRange('2026-10-26', Number.NaN)).toEqual({ start: '2026-10-26', end: '2026-11-01' });
   });
 
   describe('Fri 23:59 -> Sat 00:00 rollover for every weekStartDay', () => {

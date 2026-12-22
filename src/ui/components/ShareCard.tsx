@@ -66,8 +66,7 @@ export function ShareCard({ install }: ShareCardProps) {
   return (
     <Card
       className="set-share share-card"
-      title="Share with your team"
-      subtitle="Each person gets their own private tracker on their phone"
+      title="Duplicate with your team"
     >
       <div className="share-card__layout">
         {qr && (

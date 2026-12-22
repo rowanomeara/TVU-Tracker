@@ -334,17 +334,6 @@ export function Data() {
           </div>
         </dl>
         <div className="storage-actions">
-          <Button
-            variant="secondary"
-            icon="refresh"
-            onClick={() => {
-              const before = store.get();
-              store.loadSample();
-              toast('Sample data loaded', { tone: 'success', action: { label: 'Undo', run: () => store.replaceAll(before) } });
-            }}
-          >
-            Load sample data
-          </Button>
           <AnimatePresence mode="popLayout" initial={false}>
             {confirmReset ? (
               <motion.div

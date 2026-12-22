@@ -20,7 +20,7 @@ describe('createStore basics', () => {
     const s = memStorage();
     const store = createStore(s, { now: clock });
     expect(store.get()).toEqual(emptyData());
-    expect(store.get().settings).toEqual({ weekStartDay: 6, goals: { conversations: 0, masawa: 0, business: 0 }, accent: { preset: 'emerald' }, customPlatforms: [] });
+    expect(store.get().settings).toEqual({ weekStartDay: 1, goals: { conversations: 0, masawa: 0, business: 0 }, accent: { preset: 'emerald' }, theme: 'dark', customPlatforms: [] });
     expect(s.writes).toEqual([]);
   });
 
@@ -124,15 +124,22 @@ describe('update / remove', () => {
   });
 });
 
-describe('settings / replaceAll / reset / sample', () => {
+describe('settings / replaceAll / reset', () => {
   it('setSettings() merges goals per key and validates', () => {
     const s = memStorage();
     const store = createStore(s, { now: clock });
     store.setSettings({ goals: { conversations: 20 } as never });
-    store.setSettings({ goals: { masawa: 5 } as never, weekStartDay: 1 });
-    store.setSettings({ weekStartDay: 9 as never, accent: { preset: 'custom', custom: '#ff8800' } });
-    expect(store.get().settings).toEqual({ weekStartDay: 1, goals: { conversations: 20, masawa: 5, business: 0 }, accent: { preset: 'custom', custom: '#ff8800' }, customPlatforms: [] });
+    store.setSettings({ goals: { masawa: 5 } as never, weekStartDay: 6 });
+    store.setSettings({ weekStartDay: 9 as never, accent: { preset: 'custom', custom: '#ff8800' }, theme: 'light' });
+    expect(store.get().settings).toEqual({ weekStartDay: 6, goals: { conversations: 20, masawa: 5, business: 0 }, accent: { preset: 'custom', custom: '#ff8800' }, theme: 'light', customPlatforms: [] });
     expect(saved(s).settings.accent).toEqual({ preset: 'custom', custom: '#ff8800' });
+    expect(saved(s).settings.theme).toBe('light');
+  });
+
+  it('ignores invalid theme values and preserves default dark', () => {
+    const store = createStore(memStorage(), { now: clock });
+    store.setSettings({ theme: 'sepia' as never });
+    expect(store.get().settings.theme).toBe('dark');
   });
 
   it('replaceAll() normalises and persists', () => {
@@ -153,21 +160,6 @@ describe('settings / replaceAll / reset / sample', () => {
     expect(store.get().connections).toEqual([]);
     expect(store.get().settings).toMatchObject({ weekStartDay: 2, accent: { preset: 'rose' }, customPlatforms: [] });
   });
-
-  it('loadSample() appends sample records around today, none in the future', () => {
-    const store = createStore(memStorage(), { now: clock });
-    store.add(input);
-    store.loadSample();
-    const list = store.get().connections;
-    expect(list.length).toBeGreaterThan(5);
-    expect(list.some((c) => c.name === 'Finn' && c.stage === 'dtm')).toBe(true);
-    const today = localDateStr(NOW);
-    for (const c of list) {
-      expect(c.date <= today).toBe(true);
-      if (c.date === today) expect(c.time <= '09:30').toBe(true);
-    }
-    expect(new Set(list.map((c) => c.id)).size).toBe(list.length);
-  });
 });
 
 describe('subscribe', () => {
@@ -179,13 +171,12 @@ describe('subscribe', () => {
     store.update(c.id, { notes: 'y' });
     store.setSettings({ weekStartDay: 0 });
     store.remove(c.id);
-    store.loadSample();
     store.reset();
     store.replaceAll(emptyData());
-    expect(fn).toHaveBeenCalledTimes(7);
+    expect(fn).toHaveBeenCalledTimes(6);
     off();
     store.add(input);
-    expect(fn).toHaveBeenCalledTimes(7);
+    expect(fn).toHaveBeenCalledTimes(6);
   });
 
   it('a listener can unsubscribe another during notification safely', () => {
@@ -263,7 +254,7 @@ describe('persistence and migration', () => {
     const s = memStorage({ [STORAGE_KEY]: JSON.stringify({ version: 2, connections: [null, { name: 'Ok', date: '2026-10-01', time: '10:00', id: 'k' }], settings: { weekStartDay: 'x', goals: { conversations: -3 } } }) });
     const store = createStore(s, { now: clock });
     expect(store.get().connections.map((c) => c.id)).toEqual(['k']);
-    expect(store.get().settings.weekStartDay).toBe(6);
+    expect(store.get().settings.weekStartDay).toBe(1);
     expect(store.get().settings.goals.conversations).toBe(0);
   });
 

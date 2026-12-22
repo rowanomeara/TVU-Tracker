@@ -1,6 +1,7 @@
 export type StageId = 'connected' | 'olb' | 'masawa' | 'dtm';
 export type ConnType = 'none' | 'social' | 'business';
 export type WeekStartDay = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+export type ThemeMode = 'dark' | 'light';
 
 export interface Connection {
   id: string;
@@ -26,11 +27,12 @@ export interface Goals {
 }
 
 export interface Settings {
-  /** 0=Sun .. 6=Sat, default 6 (Saturday) */
+  /** 0=Sun .. 6=Sat, default 1 (Monday) */
   weekStartDay: WeekStartDay;
   /** per tracking week; 0 = unset */
   goals: Goals;
   accent: { preset: string; custom?: string };
+  theme: ThemeMode;
   customPlatforms: string[];
 }
 
@@ -118,7 +120,6 @@ export interface Store {
   setSettings(patch: Partial<Settings>): void;
   replaceAll(d: AppData): void;
   reset(): void;
-  loadSample(): void;
 }
 
 export type StorageLike = Pick<Storage, 'getItem' | 'setItem'>;

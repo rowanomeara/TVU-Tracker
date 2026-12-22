@@ -23,7 +23,7 @@ export function Gauge({ label, value, goal, pct }: GaugeProps) {
   const hasGoal = goal > 0;
   const met = hasGoal && pct >= 100;
   const fraction = hasGoal ? Math.max(0, Math.min(1, pct / 100)) : 0;
-  const color = met ? 'var(--mint)' : 'var(--accent)';
+  const color = 'var(--accent)';
 
   return (
     <div className={`gauge${met ? ' is-met' : ''}${hasGoal ? '' : ' is-unset'}`}>
@@ -31,8 +31,8 @@ export function Gauge({ label, value, goal, pct }: GaugeProps) {
         <svg viewBox="0 0 120 72" role="img" aria-label={hasGoal ? `${label}: ${value} of ${goal}` : `${label}: ${value}, no goal set`}>
           <defs>
             <pattern id={hatchId} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-              <rect width="5" height="5" fill="rgba(255,255,255,0.035)" />
-              <rect width="1.4" height="5" fill="rgba(255,255,255,0.17)" />
+              <rect width="5" height="5" fill="var(--hatch-bg)" />
+              <rect width="1.4" height="5" fill="var(--hatch-line)" />
             </pattern>
           </defs>
           <path d={ARC} fill="none" stroke={`url(#${hatchId})`} strokeWidth="11" strokeLinecap="round" />

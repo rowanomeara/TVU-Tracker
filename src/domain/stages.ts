@@ -6,8 +6,8 @@ export const STAGES: Record<StageId, StageInfo> = {
   connected: {
     id: 'connected',
     order: 1,
-    label: 'Connect',
-    title: 'Initial Connect / Rapport',
+    label: 'Casual Convo',
+    title: 'Casual Convo / Rapport',
     description: 'Casual conversation, finding common ground, no bridge dropped yet',
   },
   olb: {
@@ -15,7 +15,7 @@ export const STAGES: Record<StageId, StageInfo> = {
     order: 2,
     label: 'OLB',
     title: 'One-Line Bridge',
-    description: 'Pivoted to building an asset or personal development',
+    description: 'Pivoted towards business',
   },
   masawa: {
     id: 'masawa',
@@ -29,7 +29,7 @@ export const STAGES: Record<StageId, StageInfo> = {
     order: 4,
     label: 'DTM',
     title: 'Drop The Message',
-    description: 'Direct qualifying question to connect with mentors / book call',
+    description: 'Opening a door',
   },
 };
 
@@ -58,6 +58,7 @@ export function parseStage(v: unknown): StageId | null {
   if (isStageId(s)) return s;
   switch (s) {
     case 'connect':
+    case 'casual convo':
     case 'initial connect':
     case 'rapport':
       return 'connected';

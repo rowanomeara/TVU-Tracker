@@ -1,4 +1,4 @@
-import { addDays, isValidDateStr, localDateStr, localTimeStr, normalizeTimeStr } from './dates';
+import { isValidDateStr, localDateStr, localTimeStr, normalizeTimeStr } from './dates';
 import { cleanPlatformList, collectRecords, emptyData, isObj, mergeSettings, newId, normalizeRecord, normalizeSettings } from './normalize';
 import { isConnType, isStageId } from './stages';
 import { sortNewestFirst } from './stats';
@@ -173,39 +173,9 @@ export function createStore(storage?: StorageLike, opts: CreateStoreOptions = {}
       commit(normalizeAppData(d, now()));
     },
 
-    /** Clears all connections and custom platforms; keeps preferences (week start, goals, accent). */
+    /** Clears all connections and custom platforms; keeps preferences (week start, goals, accent, theme). */
     reset() {
       commit({ version: 2, connections: [], settings: { ...data.settings, customPlatforms: [] } });
     },
-
-    /** Appends a handful of sample connections spread over the last few days. */
-    loadSample() {
-      const at = now();
-      const today = localDateStr(at);
-      const nowTime = localTimeStr(at);
-      const samples = sampleConnections(today);
-      const created: Connection[] = [];
-      for (const s of samples) {
-        // Never place samples in the future relative to the clock.
-        const time = s.date === today && s.time > nowTime ? nowTime : s.time;
-        const iso = at.toISOString();
-        const c = build({ ...s, time, id: newId(at), createdAt: iso, updatedAt: iso }, at);
-        if (c) created.push(c);
-      }
-      commit({ ...data, connections: sortNewestFirst([...created, ...data.connections]) });
-    },
   };
-}
-
-export function sampleConnections(today: string): ConnectionInput[] {
-  return [
-    { name: 'Finn', stage: 'dtm', connectionType: 'social', platform: 'In Person', notes: 'Industrial robotics student. Passionate about 3D modelling and engineering, wants freedom from 50hr workweeks. Shared MASAWA and dropped the message to connect with mentors.', date: today, time: '14:35' },
-    { name: 'Marcus Chen', stage: 'masawa', connectionType: 'social', platform: 'Instagram', notes: 'Met at the gym coffee spot. Finance degree, interested in side asset building. Shared my mentor background.', date: today, time: '11:15' },
-    { name: 'Sarah Jenkins', stage: 'olb', connectionType: 'none', platform: 'In Person', notes: 'Waiting for the train. Talked about commute and uni workload. Dropped OLB about building an asset outside engineering.', date: today, time: '09:20' },
-    { name: 'Noah', stage: 'connected', connectionType: 'business', platform: 'LinkedIn', notes: 'Software engineering grad. Good rapport about tech stacks; keep it warm for the next conversation.', date: addDays(today, -1), time: '16:40' },
-    { name: 'Priya Nair', stage: 'masawa', connectionType: 'business', platform: 'LinkedIn', notes: 'Product designer. Curious about mentorship; follow up after her exams.', date: addDays(today, -1), time: '10:05' },
-    { name: 'Liam Davies', stage: 'dtm', connectionType: 'social', platform: 'In Person', notes: 'Chatted at the campus library. Hungry for personal development. Dropped DTM to introduce to mentors.', date: addDays(today, -2), time: '13:10' },
-    { name: 'Ava Thompson', stage: 'connected', connectionType: 'none', platform: 'Phone / SMS', notes: '', date: addDays(today, -3), time: '18:25' },
-    { name: 'Jordan Lee', stage: 'olb', connectionType: 'social', platform: 'WhatsApp', notes: 'Friend of a friend. Into fitness and investing.', date: addDays(today, -4), time: '12:50' },
-  ];
 }

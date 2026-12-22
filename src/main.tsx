@@ -7,7 +7,7 @@ import './styles/components.css';
 import './styles/screens.css';
 import { App } from './ui/App';
 import { store } from './ui/hooks/useStore';
-import { applyAccent, resolveAccent } from './ui/lib/accent';
+import { applyAccent, applyTheme, resolveAccent } from './ui/lib/accent';
 import { toast } from './ui/lib/toast';
 
 // A hidden page gets no animation frames, so anything that starts animating
@@ -19,8 +19,10 @@ const syncSkipAnimations = () => {
 syncSkipAnimations();
 document.addEventListener('visibilitychange', syncSkipAnimations);
 
-// Paint the saved accent before the first frame so there is no colour flash.
-applyAccent(resolveAccent(store.get().settings.accent));
+// Paint the saved theme and accent before the first frame so there is no flash.
+const initialSettings = store.get().settings;
+applyTheme(initialSettings.theme);
+applyAccent(resolveAccent(initialSettings.accent), initialSettings.theme);
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

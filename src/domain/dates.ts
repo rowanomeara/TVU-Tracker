@@ -92,10 +92,10 @@ export function daysBetween(a: string, b: string): number {
 
 function sanitizeWeekStart(weekStartDay: number): number {
   const n = Math.trunc(Number(weekStartDay));
-  return Number.isFinite(n) && n >= 0 && n <= 6 ? n : 6;
+  return Number.isFinite(n) && n >= 0 && n <= 6 ? n : 1;
 }
 
-/** Inclusive 7-day tracking week containing `refDateStr`. Invalid weekStartDay falls back to Saturday. */
+/** Inclusive 7-day tracking week containing `refDateStr`. Invalid weekStartDay falls back to Monday. */
 export function weekRange(refDateStr: string, weekStartDay: number): { start: string; end: string } {
   const ws = sanitizeWeekStart(weekStartDay);
   const diff = (weekdayOf(refDateStr) - ws + 7) % 7;

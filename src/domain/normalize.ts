@@ -1,15 +1,16 @@
 /** Shared record/settings normalisation used by the importer and the store. */
 import { isValidDateStr, localDateStr, localTimeStr, normalizeTimeStr } from './dates';
 import { DEFAULT_PLATFORMS, isConnType, parseStage } from './stages';
-import type { AppData, Connection, ConnType, Settings, WeekStartDay } from './types';
+import type { AppData, Connection, ConnType, Settings, ThemeMode, WeekStartDay } from './types';
 
 export const DEFAULT_ACCENT_PRESET = 'emerald';
 
 export function defaultSettings(): Settings {
   return {
-    weekStartDay: 6,
+    weekStartDay: 1,
     goals: { conversations: 0, masawa: 0, business: 0 },
     accent: { preset: DEFAULT_ACCENT_PRESET },
+    theme: 'dark',
     customPlatforms: [],
   };
 }
@@ -23,6 +24,10 @@ export const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== nu
 
 export function isWeekStartDay(v: unknown): v is WeekStartDay {
   return typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 6;
+}
+
+export function isThemeMode(v: unknown): v is ThemeMode {
+  return v === 'dark' || v === 'light';
 }
 
 function goalNum(v: unknown): number | undefined {
@@ -70,6 +75,7 @@ export function partialSettings(raw: unknown): Partial<Settings> {
     out.accent = { preset: raw.accent.preset.trim() };
     if (typeof raw.accent.custom === 'string' && raw.accent.custom.trim()) out.accent.custom = raw.accent.custom.trim();
   }
+  if (isThemeMode(raw.theme)) out.theme = raw.theme;
   if (Array.isArray(raw.customPlatforms)) out.customPlatforms = cleanPlatformList(raw.customPlatforms);
   return out;
 }
@@ -87,6 +93,7 @@ export function mergeSettings(base: Settings, patch: unknown): Settings {
     weekStartDay: p.weekStartDay ?? base.weekStartDay,
     goals,
     accent: p.accent ?? { ...base.accent },
+    theme: p.theme ?? base.theme,
     customPlatforms: p.customPlatforms ?? [...base.customPlatforms],
   };
 }

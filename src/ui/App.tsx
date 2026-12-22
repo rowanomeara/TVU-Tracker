@@ -6,7 +6,7 @@ import { TodayProvider, useToday } from './hooks/useToday';
 import { DESKTOP_QUERY, useMediaQuery } from './hooks/useMediaQuery';
 import { useKeyboardInset } from './hooks/useKeyboardInset';
 import { useInstallPrompt } from './hooks/useInstallPrompt';
-import { applyAccent, resolveAccent } from './lib/accent';
+import { applyAccent, applyTheme, resolveAccent } from './lib/accent';
 import { MICRO_SPRING, PILL_SPRING, TAP, TAP_SMALL } from './lib/motion';
 import { shortDate } from './lib/dates';
 import { BrandMark, Icon, type IconName } from './components/Icon';
@@ -61,8 +61,9 @@ function Shell() {
 
   const accentHex = resolveAccent(settings.accent);
   useLayoutEffect(() => {
-    applyAccent(accentHex);
-  }, [accentHex]);
+    applyTheme(settings.theme);
+    applyAccent(accentHex, settings.theme);
+  }, [accentHex, settings.theme]);
 
   const setView = useCallback((next: View) => {
     setViewState(next);

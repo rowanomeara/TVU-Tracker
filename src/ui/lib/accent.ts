@@ -1,4 +1,4 @@
-import type { Settings } from '../../domain';
+import type { Settings, ThemeMode } from '../../domain';
 
 export interface AccentPreset {
   id: string;
@@ -18,8 +18,10 @@ export const ACCENT_PRESETS: AccentPreset[] = [
 export const DEFAULT_ACCENT = ACCENT_PRESETS[0].hex;
 const CANVAS: RGB = [11, 14, 19];
 const SURFACE: RGB = [20, 24, 31];
+const LIGHT_SURFACE: RGB = [255, 255, 255];
 const WHITE: RGB = [255, 255, 255];
 const DARK_INK: RGB = [6, 12, 10];
+const DARK_HERO_BASE: RGB = [15, 23, 42];
 
 type RGB = [number, number, number];
 
@@ -58,10 +60,14 @@ function contrast(a: RGB, b: RGB): number {
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
 
-/** A custom colour that is too dark would vanish on the canvas; lift it until it reads. */
-function ensureVisible(rgb: RGB): RGB {
+/** Keep the accent readable against either dark or light surfaces. */
+function ensureVisible(rgb: RGB, theme: ThemeMode): RGB {
   let out = rgb;
-  for (let i = 0; i < 12 && contrast(out, SURFACE) < 3.2; i++) out = mix(out, WHITE, 0.86);
+  if (theme === 'light') {
+    for (let i = 0; i < 16 && contrast(out, LIGHT_SURFACE) < 3.8; i++) out = mix(out, DARK_INK, 0.86);
+  } else {
+    for (let i = 0; i < 12 && contrast(out, SURFACE) < 3.2; i++) out = mix(out, WHITE, 0.86);
+  }
   return out;
 }
 
@@ -80,9 +86,20 @@ export interface AccentVars {
   tint: string;
 }
 
-export function accentVars(hex: string): AccentVars {
-  const base = ensureVisible(toRGB(normaliseHex(hex) ?? DEFAULT_ACCENT));
+export function accentVars(hex: string, theme: ThemeMode = 'dark'): AccentVars {
+  const raw = toRGB(normaliseHex(hex) ?? DEFAULT_ACCENT);
+  const base = ensureVisible(raw, theme);
   const ink = contrast(base, DARK_INK) >= contrast(base, WHITE) ? mix(base, DARK_INK, 0.12) : WHITE;
+  if (theme === 'light') {
+    return {
+      accent: toHex(base),
+      ink: toHex(ink),
+      soft: `rgba(${base.map((v) => Math.round(v)).join(', ')}, 0.13)`,
+      deep: toHex(mix(base, DARK_HERO_BASE, 0.56)),
+      deeper: toHex(mix(base, DARK_HERO_BASE, 0.36)),
+      tint: toHex(mix(raw, WHITE, 0.45)),
+    };
+  }
   return {
     accent: toHex(base),
     ink: toHex(ink),
@@ -93,12 +110,19 @@ export function accentVars(hex: string): AccentVars {
   };
 }
 
-export function applyAccent(hex: string, target: HTMLElement = document.documentElement): void {
-  const v = accentVars(hex);
+export function applyAccent(hex: string, theme: ThemeMode = 'dark', target: HTMLElement = document.documentElement): void {
+  const v = accentVars(hex, theme);
   target.style.setProperty('--accent', v.accent);
   target.style.setProperty('--accent-ink', v.ink);
   target.style.setProperty('--accent-soft', v.soft);
   target.style.setProperty('--accent-deep', v.deep);
   target.style.setProperty('--accent-deeper', v.deeper);
   target.style.setProperty('--accent-tint', v.tint);
+}
+
+export function applyTheme(theme: ThemeMode, target: HTMLElement = document.documentElement): void {
+  target.dataset.theme = theme;
+  target.style.colorScheme = theme;
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (meta) meta.content = theme === 'light' ? '#f4f6f9' : '#0b0e13';
 }

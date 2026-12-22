@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
-import { DEFAULT_PLATFORMS, GOAL_LABELS, weekSpanLabel, type Settings as SettingsData } from '../../domain';
+import { DEFAULT_PLATFORMS, GOAL_LABELS, weekSpanLabel, type Settings as SettingsData, type ThemeMode } from '../../domain';
 import { store, useAppData } from '../hooks/useStore';
 import type { InstallPromptState } from '../hooks/useInstallPrompt';
 import { ACCENT_PRESETS, accentVars, normaliseHex, resolveAccent } from '../lib/accent';
@@ -11,8 +11,14 @@ import { toast } from '../lib/toast';
 import { Card } from '../components/Bits';
 import { Button } from '../components/Button';
 import { Icon } from '../components/Icon';
+import { Segmented, type SegmentedOption } from '../components/Segmented';
 import { ShareCard } from '../components/ShareCard';
 import { Stepper } from '../components/Stepper';
+
+const THEME_OPTIONS: SegmentedOption<ThemeMode>[] = [
+  { value: 'dark', label: 'Dark' },
+  { value: 'light', label: 'Light' },
+];
 
 const GOAL_HINTS: Record<keyof SettingsData['goals'], string> = {
   conversations: 'Every conversation you log',
@@ -50,7 +56,7 @@ export function Settings({ install }: { install: InstallPromptState }) {
     setPlatformDraft('');
   };
 
-  const preview = accentVars(accentHex);
+  const preview = accentVars(accentHex, settings.theme);
 
   return (
     <div className="settings">
@@ -90,7 +96,19 @@ export function Settings({ install }: { install: InstallPromptState }) {
         </div>
       </Card>
 
-      <Card className="set-accent" title="Accent colour" subtitle="Used for buttons, charts, gauges and selection.">
+      <Card className="set-accent" title="Appearance" subtitle="Theme and accent colour">
+        <div className="field" style={{ marginBottom: 18 }}>
+          <span className="field__label">Theme</span>
+          <Segmented
+            id="theme-mode"
+            label="Theme"
+            value={settings.theme}
+            options={THEME_OPTIONS}
+            onChange={(theme) => store.setSettings({ theme })}
+          />
+        </div>
+
+        <span className="field__label" style={{ display: 'block', marginBottom: 10 }}>Accent colour</span>
         <div className="swatches" role="radiogroup" aria-label="Accent colour">
           {ACCENT_PRESETS.map((p) => {
             const active = !isCustom && settings.accent.preset === p.id;
@@ -216,7 +234,7 @@ export function Settings({ install }: { install: InstallPromptState }) {
 
       <ShareCard install={install} />
 
-      <p className="settings__foot">Connection Tracker 5. Everything is stored on this device and works offline.</p>
+      <p className="settings__foot">CU on the beaches of the world</p>
     </div>
   );
 }

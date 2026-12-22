@@ -32,7 +32,7 @@ describe('formatCandidateCopy', () => {
   it('Name / Stage (title) / Notes', () => {
     expect(formatCandidateCopy(mk({ name: 'Finn', stage: 'dtm', notes: 'Robotics student.' }))).toBe('Name: Finn\nStage: DTM (Drop The Message)\nNotes: Robotics student.');
     expect(formatCandidateCopy(mk({ name: 'Marcus', stage: 'masawa', notes: 'a' }))).toBe('Name: Marcus\nStage: MASAWA (Making Someone Aware of Who’s Available)\nNotes: a');
-    expect(formatCandidateCopy(mk({ name: 'Sam', stage: 'connected' }))).toBe('Name: Sam\nStage: Connect (Initial Connect / Rapport)\nNotes: No notes');
+    expect(formatCandidateCopy(mk({ name: 'Sam', stage: 'connected' }))).toBe('Name: Sam\nStage: Casual Convo (Casual Convo / Rapport)\nNotes: No notes');
     expect(formatCandidateCopy(mk({ name: 'Ola', stage: 'olb', notes: '   ' }))).toBe('Name: Ola\nStage: OLB (One-Line Bridge)\nNotes: No notes');
   });
 });
@@ -61,7 +61,7 @@ describe('CSV', () => {
     const lines = csv.split('\r\n');
     expect(lines[0]).toBe('Date,Time,Name,Stage,Stage Title,Connection Type,Platform,Notes,ID,Created At,Updated At');
     expect(lines[1]).toBe('2026-10-21,08:00,New,DTM,Drop The Message,business,LinkedIn,,new,C2,U2');
-    expect(lines[2]).toBe('2026-10-20,09:00,Old,Connect,Initial Connect / Rapport,none,In Person,,old,C1,U1');
+    expect(lines[2]).toBe('2026-10-20,09:00,Old,Casual Convo,Casual Convo / Rapport,none,In Person,,old,C1,U1');
     expect(lines).toHaveLength(3);
     expect(csv.endsWith('\r\n')).toBe(false);
     expect(csv.charCodeAt(0)).not.toBe(0xfeff);
@@ -107,7 +107,7 @@ describe('exportJSON', () => {
     const p = parseImport(json);
     expect(p.source).toBe('v2');
     expect(p.added).toEqual(data.connections);
-    expect(p.settings).toEqual({ weekStartDay: 1, goals: { conversations: 20, masawa: 5, business: 3 }, accent: { preset: 'emerald' } });
+    expect(p.settings).toEqual({ weekStartDay: 1, goals: { conversations: 20, masawa: 5, business: 3 }, accent: { preset: 'emerald' }, theme: 'dark' });
     expect(p.customPlatforms).toEqual(['Uni Club']);
     expect(p.warnings).toEqual([]);
   });

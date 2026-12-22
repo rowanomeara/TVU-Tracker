@@ -169,11 +169,11 @@ export function Week({ onNavigate }: { onNavigate: (view: View) => void }) {
         action={
           <div className="legend">
             <span className="legend__item">
-              <span className="legend__swatch" style={{ background: 'var(--accent)' }} />
+              <span className="legend__swatch" style={{ background: 'color-mix(in srgb, var(--accent) 44%, var(--surface-3))' }} />
               Conversations
             </span>
             <span className="legend__item">
-              <span className="legend__swatch" style={{ background: 'var(--mint)' }} />
+              <span className="legend__swatch" style={{ background: 'var(--accent)' }} />
               DTMs
             </span>
           </div>

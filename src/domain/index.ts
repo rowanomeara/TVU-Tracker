@@ -13,6 +13,7 @@ export type {
   ImportPreview,
   // additions beyond the original contract
   WeekStartDay,
+  ThemeMode,
   Goals,
   StageInfo,
   DateRange,
@@ -59,7 +60,7 @@ export { toCSV, exportJSON, escapeCSVField, CSV_HEADERS } from './csv';
 export { parseImport, applyImport } from './importer';
 export type { ParseImportOptions } from './importer';
 
-export { createStore, normalizeAppData, sampleConnections, STORAGE_KEY, LEGACY_STORAGE_KEY } from './store';
+export { createStore, normalizeAppData, STORAGE_KEY, LEGACY_STORAGE_KEY } from './store';
 export type { CreateStoreOptions } from './store';
 
 export { defaultSettings, emptyData, DEFAULT_ACCENT_PRESET } from './normalize';

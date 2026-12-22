@@ -251,7 +251,7 @@ describe('applyImport', () => {
       { id: 'e1', name: 'Finn', stage: 'dtm', connectionType: 'social', platform: 'In Person', notes: '', date: '2026-10-01', time: '10:00' },
       { id: 'n1', name: 'New', stage: 'connected', connectionType: 'none', platform: 'Uni Club', notes: '', date: '2026-10-05', time: '09:00' },
     ],
-    settings: { weekStartDay: 3, goals: { conversations: 30, masawa: 6, business: 4 }, accent: { preset: 'sky' }, customPlatforms: ['Uni Club'] },
+    settings: { weekStartDay: 3, goals: { conversations: 30, masawa: 6, business: 4 }, accent: { preset: 'sky' }, theme: 'light', customPlatforms: ['Uni Club'] },
   });
 
   it('merge: upserts, keeps current settings, unions custom platforms, never mutates', () => {
@@ -262,7 +262,7 @@ describe('applyImport', () => {
     const out = applyImport(data, p, 'merge');
     expect(out.connections.map((c) => c.id)).toEqual(['n1', 'e2', 'e1']);
     expect(out.connections.find((c) => c.id === 'e1')?.stage).toBe('dtm');
-    expect(out.settings).toEqual({ weekStartDay: 1, goals: { conversations: 10, masawa: 2, business: 1 }, accent: { preset: 'lilac' }, customPlatforms: ['Gym', 'Uni Club'] });
+    expect(out.settings).toEqual({ weekStartDay: 1, goals: { conversations: 10, masawa: 2, business: 1 }, accent: { preset: 'lilac' }, theme: 'dark', customPlatforms: ['Gym', 'Uni Club'] });
     expect(data.connections).toHaveLength(2);
     expect(data.connections[0].stage).toBe('olb');
   });
@@ -271,7 +271,7 @@ describe('applyImport', () => {
     const data = base();
     const out = applyImport(data, parseImport(file, data, { now: NOW }), 'replace');
     expect(out.connections.map((c) => c.id)).toEqual(['n1', 'e1']);
-    expect(out.settings).toEqual({ weekStartDay: 3, goals: { conversations: 30, masawa: 6, business: 4 }, accent: { preset: 'sky' }, customPlatforms: ['Uni Club'] });
+    expect(out.settings).toEqual({ weekStartDay: 3, goals: { conversations: 30, masawa: 6, business: 4 }, accent: { preset: 'sky' }, theme: 'light', customPlatforms: ['Uni Club'] });
   });
 
   it('replace with a v1 file keeps current preferences (file has none)', () => {
